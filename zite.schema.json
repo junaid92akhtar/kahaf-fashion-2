@@ -1,3 +1,344 @@
 {
-  "tables": []
+  "tables": [
+    {
+      "id": "tafVFeYVhgd",
+      "sdkName": "gameRooms",
+      "name": "Game Rooms",
+      "primaryFieldId": "f7fyvEm2AXA",
+      "fields": [
+        {
+          "id": "f7fyvEm2AXA",
+          "sdkName": "code",
+          "definition": {
+            "name": "Code",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9xJyvickqV",
+          "sdkName": "hostPlayerId",
+          "definition": {
+            "name": "Host Player Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fhbQtiu8Btn",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "pZsD",
+                  "label": "lobby",
+                  "color": "purple"
+                },
+                {
+                  "value": "rwFE",
+                  "label": "playing",
+                  "color": "orange"
+                },
+                {
+                  "value": "7ns7",
+                  "label": "ended",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fpjTk5uzfoB",
+          "sdkName": "maxPlayers",
+          "definition": {
+            "name": "Max Players",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fmRZarMdnBk",
+          "sdkName": "difficulty",
+          "definition": {
+            "name": "Difficulty",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4sBKj6W3rY",
+          "sdkName": "waveTarget",
+          "definition": {
+            "name": "Wave Target",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fi3u6Dmcd42",
+          "sdkName": "reviveEnabled",
+          "definition": {
+            "name": "Revive Enabled",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8GvFuQ698G",
+          "sdkName": "locked",
+          "definition": {
+            "name": "Locked",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjy3ivr22P9",
+          "sdkName": "createdMs",
+          "definition": {
+            "name": "Created Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f634m3XFmwb",
+          "sdkName": "lastActivityMs",
+          "definition": {
+            "name": "Last Activity Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fetT4dBftAt",
+          "sdkName": "matchStartMs",
+          "definition": {
+            "name": "Match Start Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fhHRG9CqqC3",
+          "sdkName": "matchSeed",
+          "definition": {
+            "name": "Match Seed",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fckKkecSdMf",
+          "sdkName": "playerOrder",
+          "definition": {
+            "name": "Player Order",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foNx8AuxUFM",
+          "sdkName": "checkpoint",
+          "definition": {
+            "name": "Checkpoint",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3mEFBc7P25",
+          "sdkName": "results",
+          "definition": {
+            "name": "Results",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tk7TBaV8bSB",
+      "sdkName": "roomPlayers",
+      "name": "Room Players",
+      "primaryFieldId": "fcucKVeCvU6",
+      "fields": [
+        {
+          "id": "fcucKVeCvU6",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwsDbX61KUt",
+          "sdkName": "roomCode",
+          "definition": {
+            "name": "Room Code",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f72kMsTAhXL",
+          "sdkName": "playerId",
+          "definition": {
+            "name": "Player Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "feVmPAXFkCd",
+          "sdkName": "tokenHash",
+          "definition": {
+            "name": "Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1TeBGqxncw",
+          "sdkName": "avatar",
+          "definition": {
+            "name": "Avatar",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnBVUG8ngr3",
+          "sdkName": "ready",
+          "definition": {
+            "name": "Ready",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2CCdhEHtiR",
+          "sdkName": "joinedMs",
+          "definition": {
+            "name": "Joined Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "frU2FB5cPMt",
+          "sdkName": "lastSeenMs",
+          "definition": {
+            "name": "Last Seen Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f8bd2nMgeV4",
+          "sdkName": "left",
+          "definition": {
+            "name": "Left",
+            "type": "checkbox",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tuNQQPJfZzm",
+      "sdkName": "matchEvents",
+      "name": "Match Events",
+      "primaryFieldId": "fwntrNqHchk",
+      "fields": [
+        {
+          "id": "fwntrNqHchk",
+          "sdkName": "roomCode",
+          "definition": {
+            "name": "Room Code",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjfok7N9UaQ",
+          "sdkName": "seq",
+          "definition": {
+            "name": "Seq",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fiEFMeXwdLE",
+          "sdkName": "playerId",
+          "definition": {
+            "name": "Player Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9gK3LADD5N",
+          "sdkName": "kind",
+          "definition": {
+            "name": "Kind",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwfWM24u3Bg",
+          "sdkName": "serverMs",
+          "definition": {
+            "name": "Server Ms",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fkE7mMhnzb4",
+          "sdkName": "payload",
+          "definition": {
+            "name": "Payload",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    }
+  ]
 }

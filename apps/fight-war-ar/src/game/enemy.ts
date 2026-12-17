@@ -64,6 +64,12 @@ export class Enemy {
   dead = false; // fully removed
   justFired = false;
   flash: THREE.Mesh;
+  // Networked (co-op) enemies mirror the server's authoritative state.
+  remote = false;
+  netId = 0;
+  private netYaw = 0;
+  private netDist = 0;
+  private netFired = 0;
 
   constructor(public p: EnemyParams, public yaw: number, public dist: number) {
     this.hp = p.hp;
@@ -156,7 +162,55 @@ export class Enemy {
     return false;
   }
 
+  /** Apply an authoritative server snapshot. */
+  setNet(s: { yaw: number; dist: number; st: string; hp: number; maxHp: number; fired: number }) {
+    if (this.state === EnemyState.DEFEATED) return;
+    this.netYaw = s.yaw;
+    this.netDist = s.dist;
+    this.maxHp = s.maxHp;
+    this.hp = s.hp;
+    if (s.st === EnemyState.DEFEATED) {
+      this.state = EnemyState.DEFEATED;
+      this.stateT = 0;
+      this.hitboxes.forEach(h => (h.userData.enemy = null));
+    } else if (s.st !== this.state) {
+      this.state = s.st as EnemyState;
+      this.stateT = 0;
+    }
+    if (s.fired > this.netFired) {
+      if (this.netFired > 0 || s.fired === 1) (this.flash.material as THREE.MeshBasicMaterial).opacity = 1;
+      this.netFired = s.fired;
+    }
+  }
+
+  static remoteFrom(id: number, s: { yaw: number; dist: number; st: string; hp: number; maxHp: number; fired: number }) {
+    const e: Enemy = new Enemy({ hp: s.maxHp, speed: 0, damage: 0, attackInterval: 99, accuracy: 0, attackRange: 6, stationary: false }, s.yaw, s.dist);
+    e.remote = true;
+    e.netId = id;
+    e.netFired = s.fired;
+    e.setNet(s);
+    e.place();
+    return e;
+  }
+
+  private updateRemote(dt: number) {
+    const k = Math.min(1, dt * 6);
+    this.yaw += (this.netYaw - this.yaw) * k;
+    this.dist += (this.netDist - this.dist) * k;
+    const fm = this.flash.material as THREE.MeshBasicMaterial;
+    fm.opacity = Math.max(0, fm.opacity - dt * 12);
+    if (this.state === EnemyState.DEFEATED) {
+      this.body.rotation.x = Math.max(-Math.PI / 2, -this.stateT * 4);
+      this.body.position.y = -Math.min(0.15, this.stateT * 0.3);
+      if (this.stateT > 1.6) this.dead = true;
+    }
+    const gait = this.state === EnemyState.PATROL ? 1 : this.state === EnemyState.ALERT ? 2 : 0;
+    this.animate(gait);
+    this.place();
+  }
+
   update(dt: number) {
+    if (this.remote) { this.stateT += dt; this.animT += dt; this.justFired = false; this.updateRemote(dt); return; }
     this.stateT += dt;
     this.animT += dt;
     this.justFired = false;

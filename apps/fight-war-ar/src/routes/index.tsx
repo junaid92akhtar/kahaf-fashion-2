@@ -2,6 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { MainMenu, type MenuTarget } from '../components/MainMenu';
 import { ModesScreen, WeaponsScreen } from '../components/ModesWeapons';
+import { FriendsScreen } from '../components/FriendsScreen';
+import { LobbyScreen } from '../components/LobbyScreen';
+import { lastRoom, loadIdentity, rememberRoom, type Identity } from '../game/identity';
+import { leaveRoom } from '../lib/rooms.functions';
+import { z } from 'zod';
 import { SettingsPanel, StatsPanel } from '../components/SettingsStats';
 import { SetupScreen } from '../components/SetupScreen';
 import { PlayScreen } from '../components/PlayScreen';
@@ -10,10 +15,11 @@ import { CameraManager } from '../game/camera';
 import { audio } from '../game/audio';
 import { MISSIONS, MODES, weaponById, type ModeId } from '../game/config';
 import type { GameResults } from '../game/engine';
-import { DEFAULT_STATS, loadSettings, loadStats, resetStats, saveSettings, saveStats, type Settings, type Stats } from '../game/storage';
+import { DEFAULT_STATS, type Difficulty, loadSettings, loadStats, resetStats, saveSettings, saveStats, type Settings, type Stats } from '../game/storage';
 
 export const Route = createFileRoute('/')({
   ssr: false,
+  validateSearch: z.object({ room: z.string().max(10).optional() }),
   head: () => ({
     meta: [
       { title: 'FIGHT WAR AR — Camera combat' },
@@ -25,10 +31,15 @@ export const Route = createFileRoute('/')({
   component: App,
 });
 
-type View = 'menu' | 'modes' | 'weapons' | 'settings' | 'stats' | 'setup' | 'play';
+type View = 'menu' | 'solo' | 'friends' | 'lobby' | 'weapons' | 'settings' | 'stats' | 'setup' | 'play';
 
 function App() {
-  const [view, setView] = useState<View>('menu');
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [view, setView] = useState<View>(search.room ? 'friends' : 'menu');
+  const [identity, setIdentity] = useState<Identity>(() => loadIdentity());
+  const [roomCode, setRoomCode] = useState<string | null>(null);
+  const [coopDifficulty, setCoopDifficulty] = useState<Difficulty>('normal');
   const [settings, setSettingsState] = useState<Settings>(() => loadSettings());
   const [stats, setStats] = useState<Stats>(() => loadStats());
   const [mode, setMode] = useState<ModeId>('survival');
@@ -57,6 +68,7 @@ function App() {
   const setSettings = (s: Settings) => { setSettingsState(s); saveSettings(s); };
 
   const toMenu = () => {
+    if (search.room) void navigate({ search: {} });
     cam.stop(videoRef.current); // release the camera whenever gameplay is left
     setCameraLost(false);
     setFatal(null);
@@ -71,9 +83,7 @@ function App() {
   };
 
   const onMenu = (t: MenuTarget) => {
-    if (t === 'play') begin('survival');
-    else if (t === 'training') begin('training');
-    else setView(t);
+    setView(t);
   };
 
   const recordResult = (r: GameResults): Stats => {
@@ -104,7 +114,7 @@ function App() {
     if (!err) setCameraLost(false);
   };
 
-  const modeLabel = mode === 'mission' ? MISSIONS.find(m => m.id === missionId)?.name ?? 'Mission' : MODES.find(m => m.id === mode)?.name ?? '';
+  const modeLabel = mode === 'coop' ? `Co-op · room ${roomCode}` : mode === 'mission' ? MISSIONS.find(m => m.id === missionId)?.name ?? 'Mission' : MODES.find(m => m.id === mode)?.name ?? '';
   const showVideo = view === 'setup' || (view === 'play' && withCamera);
   const weaponId = stats.bestScore >= weaponById(stats.selectedWeapon).unlockScore ? stats.selectedWeapon : 'm4';
 
@@ -123,7 +133,22 @@ function App() {
       )}
 
       {view === 'menu' && <MainMenu stats={stats} onSelect={onMenu} />}
-      {view === 'modes' && <ModesScreen stats={stats} onBack={toMenu} onStart={begin} />}
+      {view === 'solo' && (
+        <ModesScreen stats={stats} difficulty={settings.difficulty} onDifficulty={d => setSettings({ ...settings, difficulty: d })} onBack={toMenu} onStart={begin} />
+      )}
+      {view === 'friends' && (
+        <FriendsScreen
+          identity={identity} onIdentity={setIdentity} initialCode={search.room ?? lastRoom() ?? undefined} onBack={toMenu}
+          onRoom={code => { rememberRoom(code); setRoomCode(code); setView('lobby'); }}
+        />
+      )}
+      {view === 'lobby' && roomCode && (
+        <LobbyScreen
+          code={roomCode} identity={identity}
+          onLeave={() => { rememberRoom(null); setRoomCode(null); setView('friends'); }}
+          onMatch={d => { setCoopDifficulty(d); setMode('coop'); setMissionId(undefined); setView('setup'); }}
+        />
+      )}
       {view === 'weapons' && (
         <WeaponsScreen stats={stats} onBack={toMenu} onSelect={id => { const n = { ...stats, selectedWeapon: id }; setStats(n); saveStats(n); }} />
       )}
@@ -141,16 +166,24 @@ function App() {
       {view === 'setup' && (
         <SetupScreen
           cam={cam} videoRef={videoRef} settings={settings} onSettings={setSettings} modeLabel={modeLabel}
-          onBack={toMenu}
+          onBack={() => {
+            if (mode === 'coop' && roomCode) {
+              void leaveRoom({ data: { playerId: identity.playerId, token: identity.token, code: roomCode } }).catch(() => {});
+              rememberRoom(null);
+            }
+            toMenu();
+          }}
           onStart={camOn => { audio.unlock(); setWithCamera(camOn); setCameraLost(false); setView('play'); }}
         />
       )}
       {view === 'play' && !fatal && (
         <PlayScreen
           key={`${mode}-${missionId}`}
-          mode={mode} missionId={missionId} weaponId={weaponId} settings={settings} stats={stats}
+          mode={mode} missionId={missionId} weaponId={weaponId} stats={stats}
+          settings={mode === 'coop' ? { ...settings, difficulty: coopDifficulty } : settings}
+          coop={mode === 'coop' && roomCode ? { code: roomCode, identity } : undefined}
           cameraLost={withCamera && cameraLost} onRetryCamera={retryCamera}
-          onSettings={setSettings} onEnd={recordResult} onExit={toMenu}
+          onSettings={s => setSettings(mode === 'coop' ? { ...s, difficulty: settings.difficulty } : s)} onEnd={recordResult} onExit={() => { if (mode === 'coop') rememberRoom(null); toMenu(); }}
         />
       )}
       {fatal && (

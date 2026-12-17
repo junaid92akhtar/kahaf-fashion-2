@@ -6,6 +6,12 @@ import { MISSIONS, MODES, WEAPONS, type ModeId } from '../game/config';
 import type { Settings, Stats } from '../game/storage';
 import { Hud } from './Hud';
 import { SettingsPanel } from './SettingsStats';
+import { Avatar } from './Avatar';
+import { leaveRoom, syncMatch } from '../lib/rooms.functions';
+import type { Identity } from '../game/identity';
+import type { Snapshot } from '../game/sim';
+
+type SyncResult = Awaited<ReturnType<typeof syncMatch>>;
 
 interface Props {
   mode: ModeId;
@@ -18,6 +24,7 @@ interface Props {
   onSettings: (s: Settings) => void;
   onEnd: (r: GameResults) => Stats; // persists and returns updated stats
   onExit: () => void;
+  coop?: { code: string; identity: Identity };
 }
 
 export function PlayScreen(props: Props) {
@@ -36,6 +43,9 @@ export function PlayScreen(props: Props) {
   settingsRef.current = settings;
   const onEndRef = useRef(props.onEnd);
   onEndRef.current = props.onEnd;
+  const coop = props.coop;
+  const [net, setNet] = useState<{ snap: Snapshot; names: SyncResult['names'] } | null>(null);
+  const [netFails, setNetFails] = useState(0);
 
   const unlocked = WEAPONS.filter(w => props.stats.bestScore >= w.unlockScore);
   const isTouch = typeof window !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
@@ -63,6 +73,7 @@ export function PlayScreen(props: Props) {
       return;
     }
     engineRef.current = engine;
+    if (coop) engine.enableNet(coop.identity.playerId);
     engine.setGyro(settingsRef.current.gyro);
     engine.start();
     setPaused(false);
@@ -90,7 +101,47 @@ export function PlayScreen(props: Props) {
     engineRef.current?.setGyro(settings.gyro);
   }, [settings]);
 
-  useEffect(() => { engineRef.current?.setPaused(paused || !!results || props.cameraLost); }, [paused, results, props.cameraLost]);
+  // In co-op the battle keeps running on the server, so local pause only shows the menu.
+  useEffect(() => {
+    engineRef.current?.setPaused(coop ? !!results : paused || !!results || props.cameraLost);
+  }, [paused, results, props.cameraLost, coop]);
+
+  // Co-op: send shots and receive the authoritative state ~4 times a second.
+  useEffect(() => {
+    if (!coop) return;
+    let alive = true;
+    let fails = 0;
+    const loop = async () => {
+      while (alive) {
+        const t0 = performance.now();
+        const e = engineRef.current;
+        const shots = e?.takeShots() ?? null;
+        try {
+          const res = await syncMatch({ data: { playerId: coop.identity.playerId, token: coop.identity.token, code: coop.code, shots } });
+          if (!alive) return;
+          fails = 0;
+          setNetFails(0);
+          setNet({ snap: res.snap, names: res.names });
+          engineRef.current?.applySnapshot(res.snap);
+          if (res.snap.ended) return;
+        } catch (err) {
+          if (shots && !/too many/i.test(String((err as Error)?.message))) engineRef.current?.requeue(shots);
+          if (/not a member|left this match|not part/i.test(String((err as Error)?.message))) { alive = false; props.onExit(); return; }
+          fails++;
+          setNetFails(fails);
+        }
+        const wait = Math.max(0, (fails ? Math.min(3000, 400 * fails) : 250) - (performance.now() - t0));
+        await new Promise(res => setTimeout(res, wait));
+      }
+    };
+    void loop();
+    return () => { alive = false; };
+  }, [runKey, coop]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const exit = () => {
+    if (coop && !results) void leaveRoom({ data: { playerId: coop.identity.playerId, token: coop.identity.token, code: coop.code } }).catch(() => {});
+    props.onExit();
+  };
 
   const pause = () => { if (document.pointerLockElement) document.exitPointerLock(); setPaused(true); audio.play('ui'); };
   const mute = () => props.onSettings({ ...settings, muted: !settings.muted });
@@ -204,11 +255,20 @@ export function PlayScreen(props: Props) {
         />
       )}
 
+      {coop && net && !results && <TeamPanel snap={net.snap} names={net.names} myId={coop.identity.playerId} />}
+      {coop && netFails > 2 && !results && (
+        <div className="pointer-events-none absolute inset-x-0 top-[38%] text-center">
+          <span className="hud-glass rounded-md px-3 py-2 font-mono text-sm text-destructive">Connection interrupted — reconnecting…</span>
+        </div>
+      )}
+      {coop && engineRef.current?.isDown && !results && (
+        <div className="pointer-events-none absolute inset-0 bg-black/40 grayscale" />
+      )}
       {props.cameraLost && !results && (
         <Overlay title="Camera interrupted">
           <p className="mb-4 text-sm text-muted-foreground">The camera stream stopped (another app may be using it). The game is paused.</p>
           <Button className="w-full" onClick={props.onRetryCamera}>Reconnect camera</Button>
-          <Button variant="outline" className="mt-2 w-full" onClick={props.onExit}>Exit to menu</Button>
+          <Button variant="outline" className="mt-2 w-full" onClick={exit}>Exit to menu</Button>
         </Overlay>
       )}
 
@@ -224,10 +284,11 @@ export function PlayScreen(props: Props) {
             <div className="flex flex-col gap-2">
               <div className="mb-2 text-center font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">{modeName}</div>
               <Button size="lg" onClick={() => { audio.play('ui'); setPaused(false); }}>Resume</Button>
-              <Button size="lg" variant="outline" onClick={() => setRunKey(k => k + 1)}>Restart</Button>
+              {coop && <p className="text-center text-xs text-muted-foreground">The co-op battle continues while this menu is open.</p>}
+              {!coop && <Button size="lg" variant="outline" onClick={() => setRunKey(k => k + 1)}>Restart</Button>}
               {mode === 'training' && <Button size="lg" variant="outline" onClick={() => { setPaused(false); engineRef.current?.endTraining(); }}>Finish training</Button>}
               <Button size="lg" variant="outline" onClick={() => setShowSettings(true)}>Settings</Button>
-              <Button size="lg" variant="outline" onClick={props.onExit}>Exit to menu</Button>
+              <Button size="lg" variant="outline" onClick={exit}>Exit to menu</Button>
             </div>
           )}
         </Overlay>
@@ -245,8 +306,9 @@ export function PlayScreen(props: Props) {
             <Cell k="Time" v={`${results.r.duration}s`} />
             <Cell k="Best" v={results.best} />
           </div>
-          <Button size="lg" className="w-full" onClick={() => setRunKey(k => k + 1)}>Retry</Button>
-          <Button size="lg" variant="outline" className="mt-2 w-full" onClick={props.onExit}>Return to menu</Button>
+          {coop && net && <TeamResults snap={net.snap} names={net.names} myId={coop.identity.playerId} />}
+          {!coop && <Button size="lg" className="w-full" onClick={() => setRunKey(k => k + 1)}>Retry</Button>}
+          <Button size="lg" variant="outline" className="mt-2 w-full" onClick={exit}>Return to menu</Button>
         </Overlay>
       )}
     </div>
@@ -269,6 +331,48 @@ function Cell({ k, v }: { k: string; v: string | number }) {
     <div className="rounded-md bg-white/5 p-2">
       <div className="text-[9px] uppercase tracking-widest text-muted-foreground">{k}</div>
       <div className="text-lg font-bold">{v}</div>
+    </div>
+  );
+}
+
+type Names = SyncResult['names'];
+
+function TeamPanel({ snap, names, myId }: { snap: Snapshot; names: Names; myId: string }) {
+  return (
+    <div className="pointer-events-none absolute left-2 top-1/2 flex -translate-y-1/2 flex-col gap-1.5 sm:left-3">
+      {snap.players.filter(p => p.id !== myId).map(p => {
+        const n = names[p.id];
+        return (
+          <div key={p.id} className={`hud-glass flex w-32 items-center gap-2 rounded-md p-1.5 ${p.down || p.left ? 'opacity-50' : ''}`}>
+            <Avatar id={n?.avatar ?? 'shield'} size={24} />
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-mono text-[10px] uppercase">{n?.name ?? 'Soldier'}{!n?.online && !p.left ? ' ·off' : ''}</div>
+              <div className="h-1 overflow-hidden rounded bg-white/15"><div className={`h-full ${p.down ? 'bg-destructive' : 'bg-primary'}`} style={{ width: `${p.hp}%` }} /></div>
+              <div className="font-mono text-[9px] text-muted-foreground">{p.left ? 'LEFT' : p.down ? 'DOWN' : `${p.score} pts`}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TeamResults({ snap, names, myId }: { snap: Snapshot; names: Names; myId: string }) {
+  const rows = [...snap.players].sort((a, b) => b.score - a.score);
+  return (
+    <div className="mb-4">
+      <div className="mb-2 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Team score <b className="text-primary">{snap.team.toLocaleString('en-US')}</b> · wave {snap.wave}/{snap.waveTarget}</div>
+      <div className="space-y-1">
+        {rows.map(p => (
+          <div key={p.id} className={`flex items-center gap-2 rounded bg-white/5 p-1.5 font-mono text-xs ${p.id === myId ? 'ring-1 ring-primary' : ''}`}>
+            <Avatar id={names[p.id]?.avatar ?? 'shield'} size={22} />
+            <span className="min-w-0 flex-1 truncate uppercase">{names[p.id]?.name ?? 'Soldier'}</span>
+            <span>{p.kills}K</span>
+            <span>{p.shots ? Math.round((p.hits / p.shots) * 100) : 0}%</span>
+            <span className="w-14 text-right font-bold">{p.score}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

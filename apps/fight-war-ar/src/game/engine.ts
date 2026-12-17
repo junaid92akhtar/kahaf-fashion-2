@@ -4,6 +4,7 @@ import { DIFFICULTY, MISSIONS, weaponById, WEAPONS, type ModeId, type WeaponDef 
 import { Enemy, EnemyState, type EnemyParams } from './enemy';
 import type { Settings } from './storage';
 import { WeaponView } from './weapon';
+import type { ShotPayload, Snapshot } from './sim';
 
 export interface HudSnapshot {
   health: number;
@@ -40,6 +41,7 @@ export interface GameResults {
   kills: number;
   wave: number;
   duration: number;
+  team?: number;
 }
 
 export interface EngineEvents {
@@ -101,6 +103,14 @@ export class GameEngine {
   private intermission = 0;
   private timeLimit = 0;
 
+  // co-op networking
+  private net: { myId: string } | null = null;
+  private netDown = false;
+  private pendingShots: ShotPayload = { w: 'm4', n: 0, h: [] };
+  private team = 0;
+  private waveTarget = 0;
+  private netT = 0;
+
   // perf
   private frames = 0;
   private fpsT = 0;
@@ -128,8 +138,8 @@ export class GameEngine {
     this.weaponView = new WeaponView(1);
     this.weapon = weaponById(weaponId);
     for (const w of WEAPONS) {
-      const limited = mode === 'survival' || mode === 'mission';
-      let reserve = limited ? w.reserve : -1;
+      const limited = mode === 'survival' || mode === 'mission' || mode === 'versus' || mode === 'coop';
+      let reserve = limited ? Math.round(w.reserve * DIFFICULTY[settings.difficulty].resources) : -1;
       if (mode === 'mission') {
         const m = MISSIONS.find(x => x.id === missionId);
         reserve = Math.max(0, (m?.ammo ?? w.reserve) - w.magSize);
@@ -157,7 +167,7 @@ export class GameEngine {
     this.running = true;
     this.last = performance.now();
     if (this.mode === 'training') this.setupTraining();
-    else this.nextWave();
+    else if (!this.net) this.nextWave();
     const loop = (t: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
@@ -273,7 +283,7 @@ export class GameEngine {
 
   // ---------- shooting pipeline ----------
   private tryFire() {
-    if (this.paused || this.ended || this.triggerConsumed && !this.auto) return; // 1. state
+    if (this.paused || this.ended || this.netDown || (this.triggerConsumed && !this.auto)) return; // 1. state
     const now = performance.now() / 1000;
     if (now - this.lastShot < this.weapon.fireInterval) return; // 3. cooldown
     if (now < this.reloadUntil || this.weaponView.busy) return;
@@ -287,6 +297,7 @@ export class GameEngine {
     this.triggerConsumed = true;
     this.lastShot = now;
     a.mag--;
+    if (this.net) { this.pendingShots.n++; this.pendingShots.w = this.weapon.id; }
     this.shots++;
     this.weaponView.fire(this.weapon.recoil); // 5-6
     audio.play(this.weapon.id === 'dmr' ? 'fireHeavy' : 'fire');
@@ -301,6 +312,18 @@ export class GameEngine {
     if (hit && hit.object.userData.enemy) {
       const enemy = hit.object.userData.enemy as Enemy;
       const head = hit.object.userData.zone === 'head';
+      if (this.net) {
+        // Co-op: report the hit; the server decides damage, defeats and score.
+        this.pendingShots.h.push({ e: enemy.netId, z: head ? 'head' : 'body' });
+        this.hits++;
+        this.streak++;
+        this.burst(hit.point, head ? 0xffe066 : 0xc8452c);
+        audio.play(head ? 'headshot' : 'hit');
+        this.events.hit(head ? 'head' : 'hit');
+        if (a.mag === 0) this.reload();
+        this.emitHud();
+        return;
+      }
       const dmg = this.weapon.damage * (head ? this.weapon.headMult : 1);
       const killed = enemy.damage(dmg); // 9
       this.hits++;
@@ -349,6 +372,7 @@ export class GameEngine {
       accuracy: Math.min(0.85, 0.4 * d.accuracy * Math.min(1.6, scale)),
       attackRange: 6 + Math.random() * 4,
       stationary,
+      ...(this.mode === 'versus' ? { hp: Math.round(100 * d.hp * scale * 1.3), accuracy: Math.min(0.9, 0.48 * d.accuracy * Math.min(1.6, scale)) } : {}),
     };
   }
 
@@ -375,14 +399,16 @@ export class GameEngine {
   private nextWave() {
     this.wave++;
     const n = this.wave;
-    this.toSpawn = this.mode === 'mission' && this.mission?.kind !== 'survive' ? 3 + n * 2 : 4 + n * 2;
-    this.spawnT = 1;
-    if (this.mode === 'survival' && n > 1) this.health = Math.min(100, this.health + 20);
+    this.toSpawn = this.mode === 'versus' ? 3 + n : this.mode === 'mission' && this.mission?.kind !== 'survive' ? 3 + n * 2 : 4 + n * 2;
+    this.spawnT = this.mode === 'versus' ? 0.3 : 1;
+    const heal = DIFFICULTY[this.settings.difficulty].heal;
+    if ((this.mode === 'survival' || this.mode === 'versus') && n > 1) this.health = Math.min(100, this.health + heal);
     audio.play('wave');
-    this.events.banner(`WAVE ${n}`, n > 1 && this.mode === 'survival' ? '+20 health restored' : 'Hostiles inbound');
+    if (this.mode === 'versus') this.events.banner(`ROUND ${n} / 3`, `Enemy fireteam: ${3 + n} elite soldiers`);
+    else this.events.banner(`WAVE ${n}`, n > 1 && this.mode === 'survival' ? `+${heal} health restored` : 'Hostiles inbound');
   }
 
-  private maxActive() { return Math.min(2 + this.wave, 7); }
+  private maxActive() { return this.mode === 'versus' ? 8 : Math.min(2 + this.wave, 7); }
 
   // ---------- update ----------
   private update(dt: number) {
@@ -413,7 +439,7 @@ export class GameEngine {
     // enemies (lightweight per-frame update; no allocations in the hot path beyond the model)
     for (const e of this.enemies) {
       e.update(dt);
-      if (e.justFired && this.mode !== 'training') {
+      if (e.justFired && this.mode !== 'training' && !this.net) {
         audio.play('enemyFire');
         const closeness = THREE.MathUtils.clamp(1.2 - e.dist / 20, 0.5, 1.2);
         if (Math.random() < e.p.accuracy * closeness) this.hurt(e.p.damage);
@@ -427,7 +453,7 @@ export class GameEngine {
     }
 
     // spawning / waves
-    if (this.mode !== 'training') {
+    if (this.mode !== 'training' && !this.net) {
       const alive = this.enemies.filter(e => e.state !== EnemyState.DEFEATED).length;
       if (this.intermission > 0) {
         this.intermission -= dt;
@@ -437,9 +463,10 @@ export class GameEngine {
         if (this.spawnT <= 0 && alive < this.maxActive()) {
           this.spawn();
           this.toSpawn--;
-          this.spawnT = Math.max(0.6, 2.4 - this.wave * 0.15);
+          this.spawnT = this.mode === 'versus' ? 0.3 : Math.max(0.6, 2.4 - this.wave * 0.15);
         }
       } else if (alive === 0 && this.enemies.length === 0) {
+        if (this.mode === 'versus' && this.wave >= 3) { this.finish(true, 'VICTORY'); return; }
         this.intermission = 3;
         this.events.banner(`WAVE ${this.wave} CLEARED`, 'Reload and get ready');
       }
@@ -456,7 +483,8 @@ export class GameEngine {
     }
 
     this.weaponView.update(dt, false);
-    this.checkEnd();
+    if (this.net) this.netT += dt;
+    else this.checkEnd();
     this.hudT += dt;
     if (this.hudT > 0.1) { this.hudT = 0; this.emitHud(); }
   }
@@ -494,8 +522,81 @@ export class GameEngine {
       mode: this.mode, missionId: this.missionId, success, title, score: this.score,
       accuracy: this.shots ? Math.round((this.hits / this.shots) * 100) : 0,
       shots: this.shots, hits: this.hits, headshots: this.headshots, kills: this.kills,
-      wave: this.wave, duration: Math.round(this.elapsed),
+      wave: this.wave, duration: Math.round(this.elapsed), team: this.net ? this.team : undefined,
     });
+  }
+
+  // ---------- co-op networking ----------
+  enableNet(myId: string) { this.net = { myId }; }
+  get isDown() { return this.netDown; }
+
+  /** Shots fired since the last sync, to send to the server. */
+  takeShots(): ShotPayload | null {
+    const p = this.pendingShots;
+    if (p.n === 0) return null;
+    this.pendingShots = { w: this.weapon.id, n: 0, h: [] };
+    if (p.n > 40) p.n = 40;
+    p.h = p.h.slice(0, p.n);
+    return p;
+  }
+  /** A sync failed: put the shots back so they're sent next time. */
+  requeue(p: ShotPayload) {
+    this.pendingShots.n = Math.min(40, this.pendingShots.n + p.n);
+    this.pendingShots.h = [...p.h, ...this.pendingShots.h].slice(0, 40);
+  }
+
+  applySnapshot(snap: Snapshot) {
+    if (!this.net || this.ended) return;
+    this.netT = snap.t / 1000;
+    this.waveTarget = snap.waveTarget;
+    this.team = snap.team;
+    if (snap.wave !== this.wave && snap.wave > 0) {
+      this.wave = snap.wave;
+      audio.play('wave');
+      // Resupply between waves.
+      for (const w of WEAPONS) {
+        const a = this.ammo[w.id];
+        if (a.reserve >= 0) a.reserve += Math.round(w.magSize * 2 * DIFFICULTY[this.settings.difficulty].resources);
+      }
+      this.events.banner(`WAVE ${snap.wave} / ${snap.waveTarget}`, snap.wave > 1 ? 'Squad resupplied' : 'Hold the line together');
+    }
+    // Enemies: mirror server; unknown ids are created, missing ones removed.
+    const byId = new Map(this.enemies.map(e => [e.netId, e]));
+    const seen = new Set<number>();
+    for (const se of snap.enemies) {
+      seen.add(se.id);
+      const e = byId.get(se.id);
+      if (e) e.setNet(se);
+      else if (se.st !== 'DEFEATED') {
+        const ne = Enemy.remoteFrom(se.id, se);
+        this.enemies.push(ne);
+        this.scene.add(ne.root);
+      }
+    }
+    for (const e of this.enemies) if (!seen.has(e.netId) && e.state !== EnemyState.DEFEATED) e.dead = true;
+    const me = snap.players.find(p => p.id === this.net!.myId);
+    if (me) {
+      if (me.hp < this.health) this.hurtFx();
+      this.health = me.hp;
+      if (me.down && !this.netDown) { this.trigger = false; this.aiming = false; this.events.banner('YOU ARE DOWN', snap.waveTarget ? 'Teammates can still win the wave' : ''); }
+      if (!me.down && this.netDown) this.events.banner('REVIVED', 'Back in the fight');
+      this.netDown = me.down;
+      if (me.kills > this.kills) { audio.play('defeat'); this.events.hit('kill'); }
+      this.kills = me.kills;
+      this.headshots = me.head;
+      this.score = me.score;
+    }
+    if (snap.ended) {
+      this.finish(snap.ended.success, snap.ended.reason);
+      return;
+    }
+    this.emitHud();
+  }
+
+  private hurtFx() {
+    audio.play('hurt');
+    if (this.settings.haptics) navigator.vibrate?.(60);
+    this.events.hurt();
   }
 
   /** Ends a training session on request (training has no fail state). */
@@ -503,6 +604,11 @@ export class GameEngine {
 
   private objective() {
     const m = this.mission;
+    if (this.net) {
+      if (this.netT < 0) return `Battle starts in ${Math.ceil(-this.netT)}s`;
+      return this.netDown ? 'You are down — revive after the wave' : `Wave ${this.wave}/${this.waveTarget} · Team ${this.team}`;
+    }
+    if (this.mode === 'versus') return `Round ${this.wave}/3`;
     if (this.mode === 'training') return `Targets hit ${this.kills}`;
     if (this.mode === 'timeattack') return 'Score as much as possible';
     if (!m) return `Survive the waves`;
@@ -525,7 +631,7 @@ export class GameEngine {
       health: this.health, mag: a.mag, magSize: this.weapon.magSize, reserve: a.reserve,
       reloading: this.reloadUntil > 0, score: this.score, wave: this.wave,
       enemies: this.enemies.filter(e => e.state !== EnemyState.DEFEATED).length + this.toSpawn,
-      time: this.timeLimit ? Math.max(0, this.timeLimit - this.elapsed) : this.elapsed,
+      time: this.net ? Math.max(0, this.netT) : this.timeLimit ? Math.max(0, this.timeLimit - this.elapsed) : this.elapsed,
       timeDown: !!this.timeLimit,
       accuracy: this.shots ? Math.round((this.hits / this.shots) * 100) : 0,
       aiming: this.aiming, weaponId: this.weapon.id, auto: this.auto, streak: this.streak,

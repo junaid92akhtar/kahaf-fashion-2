@@ -1,6 +1,6 @@
 // Local player data with validation and safe defaults.
 export type Quality = 'low' | 'medium' | 'high';
-export type Difficulty = 'easy' | 'normal' | 'hard';
+export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 
 export interface Settings {
   volume: number; // 0..1
@@ -74,7 +74,7 @@ export function loadSettings(): Settings {
     sensitivity: num(s.sensitivity, d.sensitivity, 0.2, 3),
     aimSensitivity: num(s.aimSensitivity, d.aimSensitivity, 0.2, 1),
     quality: oneOf(s.quality, ['low', 'medium', 'high'] as const, d.quality),
-    difficulty: oneOf(s.difficulty, ['easy', 'normal', 'hard'] as const, d.difficulty),
+    difficulty: oneOf(s.difficulty, ['easy', 'normal', 'hard', 'expert'] as const, d.difficulty),
     gyro: bool(s.gyro, d.gyro),
     haptics: bool(s.haptics, d.haptics),
     adsZoom: bool(s.adsZoom, d.adsZoom),

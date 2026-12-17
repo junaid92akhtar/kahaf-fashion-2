@@ -1,15 +1,39 @@
 import { Lock, Check } from 'lucide-react';
 import { Screen } from './ui-kit';
-import { MISSIONS, MODES, WEAPONS, type ModeId } from '../game/config';
-import type { Stats } from '../game/storage';
+import { DIFFICULTIES, MISSIONS, MODES, WEAPONS, type ModeId } from '../game/config';
+import type { Difficulty, Stats } from '../game/storage';
 import { audio } from '../game/audio';
 
-export function ModesScreen({ stats, onBack, onStart }: { stats: Stats; onBack: () => void; onStart: (m: ModeId, missionId?: string) => void }) {
+const DIFF_INFO: Record<Difficulty, string> = {
+  easy: 'Slower enemies, fewer attacks, lower damage.',
+  normal: 'Balanced enemy behaviour.',
+  hard: 'Faster attacks, more movement, tougher enemies.',
+  expert: 'Aggressive elite enemies and half the ammo and healing.',
+};
+
+interface SoloProps {
+  stats: Stats; difficulty: Difficulty; onDifficulty: (d: Difficulty) => void;
+  onBack: () => void; onStart: (m: ModeId, missionId?: string) => void;
+}
+
+export function ModesScreen({ stats, difficulty, onDifficulty, onBack, onStart }: SoloProps) {
   const click = (m: ModeId, id?: string) => { audio.unlock(); audio.play('ui'); onStart(m, id); };
   return (
-    <Screen title="Game modes" onBack={onBack}>
+    <Screen title="Play solo" onBack={onBack}>
+      <div className="hud-glass mb-4 rounded-md p-4">
+        <div className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">AI difficulty</div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {DIFFICULTIES.map(d => (
+            <button key={d} onClick={() => { audio.play('ui'); onDifficulty(d); }}
+              className={`rounded px-2 py-2 text-xs font-bold uppercase tracking-wider ${difficulty === d ? 'bg-primary text-primary-foreground' : 'bg-white/5 text-muted-foreground hover:text-foreground'}`}>
+              {d}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">{DIFF_INFO[difficulty]}</p>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {MODES.filter(m => m.id !== 'mission').map(m => (
+        {MODES.filter(m => m.id !== 'mission' && m.id !== 'coop').map(m => (
           <button key={m.id} onClick={() => click(m.id)} className="hud-glass rounded-md p-4 text-left hover:border-primary">
             <div className="text-lg font-bold uppercase tracking-widest">{m.name}</div>
             <div className="text-sm text-muted-foreground">{m.desc}</div>

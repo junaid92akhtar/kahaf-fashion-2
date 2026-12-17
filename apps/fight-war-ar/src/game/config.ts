@@ -1,5 +1,7 @@
 import type { Difficulty } from './storage';
 
+export const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard', 'expert'];
+
 export interface WeaponDef {
   id: string;
   name: string;
@@ -26,7 +28,7 @@ export const WEAPONS: WeaponDef[] = [
 
 export const weaponById = (id: string) => WEAPONS.find(w => w.id === id) ?? WEAPONS[0];
 
-export type ModeId = 'survival' | 'training' | 'mission' | 'timeattack';
+export type ModeId = 'survival' | 'training' | 'mission' | 'timeattack' | 'versus' | 'coop';
 
 export interface MissionDef {
   id: string;
@@ -48,10 +50,14 @@ export const MODES: { id: ModeId; name: string; desc: string }[] = [
   { id: 'training', name: 'Training', desc: 'Stationary targets, unlimited ammo, accuracy stats.' },
   { id: 'mission', name: 'Missions', desc: 'Objective-based operations with limited ammo.' },
   { id: 'timeattack', name: 'Time Attack', desc: '60 seconds. Score as much as you can.' },
+  { id: 'versus', name: 'Solo vs AI', desc: 'Three rounds against an elite AI fireteam.' },
+  { id: 'coop', name: 'Co-op Survival', desc: 'Online team survival with 2–4 players.' },
 ];
 
-export const DIFFICULTY: Record<Difficulty, { hp: number; dmg: number; speed: number; accuracy: number; cooldown: number }> = {
-  easy: { hp: 0.8, dmg: 0.6, speed: 0.8, accuracy: 0.6, cooldown: 1.3 },
-  normal: { hp: 1, dmg: 1, speed: 1, accuracy: 1, cooldown: 1 },
-  hard: { hp: 1.3, dmg: 1.4, speed: 1.2, accuracy: 1.3, cooldown: 0.8 },
+export interface DifficultyDef { hp: number; dmg: number; speed: number; accuracy: number; cooldown: number; resources: number; heal: number }
+export const DIFFICULTY: Record<Difficulty, DifficultyDef> = {
+  easy: { hp: 0.8, dmg: 0.6, speed: 0.8, accuracy: 0.6, cooldown: 1.4, resources: 1.2, heal: 30 },
+  normal: { hp: 1, dmg: 1, speed: 1, accuracy: 1, cooldown: 1, resources: 1, heal: 20 },
+  hard: { hp: 1.3, dmg: 1.4, speed: 1.2, accuracy: 1.3, cooldown: 0.75, resources: 1, heal: 15 },
+  expert: { hp: 1.6, dmg: 1.8, speed: 1.4, accuracy: 1.55, cooldown: 0.6, resources: 0.5, heal: 8 },
 };

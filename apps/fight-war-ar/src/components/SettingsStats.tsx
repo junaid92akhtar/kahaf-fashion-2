@@ -46,7 +46,7 @@ export function SettingsPanel({ settings, onChange, gyroAvailable }: { settings:
       <Row label="Graphics" hint="Resolution also adapts automatically to keep play smooth">
         <Seg value={settings.quality} options={['low', 'medium', 'high']} onChange={v => set('quality', v)} />
       </Row>
-      <Row label="Difficulty"><Seg value={settings.difficulty} options={['easy', 'normal', 'hard']} onChange={v => set('difficulty', v)} /></Row>
+      <Row label="Difficulty"><Seg value={settings.difficulty} options={['easy', 'normal', 'hard', 'expert']} onChange={v => set('difficulty', v)} /></Row>
       <Row label="Gyroscope aiming" hint={gyroAvailable ? 'Move your phone to aim. Touch aiming always works.' : 'Not available on this device'}>
         <Switch disabled={!gyroAvailable} checked={settings.gyro && gyroAvailable} onCheckedChange={v => set('gyro', v)} />
       </Row>

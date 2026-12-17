@@ -86,6 +86,105 @@ export type ZiteAttachmentInput =
   | { url: string; filename?: string }
   | ZiteAttachment;
 
+/** A record in the "Game Rooms" table, as it is read back. */
+export type GameRoomsRecordType = {
+  id: string;
+  /** Primary field. "Code" */
+  code?: string;
+  hostPlayerId?: string;
+  status?: "lobby" | "playing" | "ended" | string;
+  /** "Max Players". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  maxPlayers?: number;
+  difficulty?: string;
+  /** "Wave Target". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  waveTarget?: number;
+  reviveEnabled?: boolean;
+  locked?: boolean;
+  /** "Created Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  createdMs?: number;
+  /** "Last Activity Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  lastActivityMs?: number;
+  /** "Match Start Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  matchStartMs?: number;
+  /** "Match Seed". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  matchSeed?: number;
+  playerOrder?: string;
+  checkpoint?: string;
+  results?: string;
+};
+
+/** What you may write when creating or updating a record in the "Game Rooms" table. */
+export type GameRoomsRecordInput = {
+  code: string | null;
+  hostPlayerId: string | null;
+  status: "lobby" | "playing" | "ended" | string | null;
+  maxPlayers: string | number | null;
+  difficulty: string | null;
+  waveTarget: string | number | null;
+  reviveEnabled: string | boolean | null;
+  locked: string | boolean | null;
+  createdMs: string | number | null;
+  lastActivityMs: string | number | null;
+  matchStartMs: string | number | null;
+  matchSeed: string | number | null;
+  playerOrder: string | null;
+  checkpoint: string | null;
+  results: string | null;
+};
+
+/** A record in the "Room Players" table, as it is read back. */
+export type RoomPlayersRecordType = {
+  id: string;
+  /** Primary field. "Name" */
+  name?: string;
+  roomCode?: string;
+  playerId?: string;
+  tokenHash?: string;
+  avatar?: string;
+  ready?: boolean;
+  /** "Joined Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  joinedMs?: number;
+  /** "Last Seen Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  lastSeenMs?: number;
+  left?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "Room Players" table. */
+export type RoomPlayersRecordInput = {
+  name: string | null;
+  roomCode: string | null;
+  playerId: string | null;
+  tokenHash: string | null;
+  avatar: string | null;
+  ready: string | boolean | null;
+  joinedMs: string | number | null;
+  lastSeenMs: string | number | null;
+  left: string | boolean | null;
+};
+
+/** A record in the "Match Events" table, as it is read back. */
+export type MatchEventsRecordType = {
+  id: string;
+  /** Primary field. "Room Code" */
+  roomCode?: string;
+  /** Read-only. "Seq" */
+  seq?: number;
+  playerId?: string;
+  kind?: string;
+  /** "Server Ms". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  serverMs?: number;
+  payload?: string;
+};
+
+/** What you may write when creating or updating a record in the "Match Events" table. */
+export type MatchEventsRecordInput = {
+  roomCode: string | null;
+  playerId: string | null;
+  kind: string | null;
+  serverMs: string | number | null;
+  payload: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -96,6 +195,9 @@ export interface ZiteAuthUser {
 }
 
 export const zite = {
+  gameRooms: createTableClient<GameRoomsRecordType, GameRoomsRecordInput>('GameRooms'), // "Game Rooms"
+  roomPlayers: createTableClient<RoomPlayersRecordType, RoomPlayersRecordInput>('RoomPlayers'), // "Room Players"
+  matchEvents: createTableClient<MatchEventsRecordType, MatchEventsRecordInput>('MatchEvents'), // "Match Events"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

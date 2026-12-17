@@ -2,7 +2,7 @@ import { Crosshair } from 'lucide-react';
 import { MenuButton } from './ui-kit';
 import type { Stats } from '../game/storage';
 
-export type MenuTarget = 'play' | 'training' | 'modes' | 'weapons' | 'settings' | 'stats';
+export type MenuTarget = 'friends' | 'solo' | 'weapons' | 'settings' | 'stats';
 
 export function MainMenu({ stats, onSelect }: { stats: Stats; onSelect: (t: MenuTarget) => void }) {
   return (
@@ -21,9 +21,8 @@ export function MainMenu({ stats, onSelect }: { stats: Stats; onSelect: (t: Menu
           </p>
         </div>
         <div className="flex flex-col gap-2.5">
-          <MenuButton primary onClick={() => onSelect('play')} sub="Survival · endless waves">Play</MenuButton>
-          <MenuButton onClick={() => onSelect('training')} sub="Target range · unlimited ammo">Training</MenuButton>
-          <MenuButton onClick={() => onSelect('modes')} sub="Missions · Time Attack">Game modes</MenuButton>
+          <MenuButton primary onClick={() => onSelect('friends')} sub="Online co-op · 2–4 players · private rooms">Play with friends</MenuButton>
+          <MenuButton onClick={() => onSelect('solo')} sub="Survival · Training · Missions · Solo vs AI · Time Attack">Play solo</MenuButton>
           <MenuButton onClick={() => onSelect('weapons')} sub="Loadout & unlocks">Weapon selection</MenuButton>
           <div className="grid grid-cols-2 gap-2.5">
             <MenuButton onClick={() => onSelect('settings')}>Settings</MenuButton>

@@ -4,6 +4,8 @@ A browser first-person shooter played over the player's live device camera. A vi
 
 **Who it's for:** anyone with a phone or laptop with a camera and a modern browser. It's a public game with no sign-in. Scores and settings stay on the player's own device.
 
+**Two ways to play:** *Play with friends* is online co-op survival for 2–4 players in private rooms, with room codes, invite links, a lobby with ready checks and host controls, and reconnection. The game server referees every hit, defeat and score. *Play solo* works with no server at all.
+
 **What's in it:** Survival waves, a Training range, three objective Missions and a 60-second Time Attack. There are three unlockable weapons, aim-down-sights, optional motion (gyroscope) aiming, a tactical HUD, sound effects, and graphics and difficulty settings.
 
 **Honest about AR:** this release overlays the game on the camera. Enemy distances are virtual, not measured from the real world. The setup screen checks whether the device supports spatial AR (WebXR) and reports what it finds, but world-anchored AR isn't part of this release.
