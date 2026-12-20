@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 270 33% 98%;
+    --foreground: 263 19% 14%;
+    --muted: 262 100% 96%;
+    --muted-foreground: 266 6% 47%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 263 19% 14%;
+    --border: 263 30% 90%;
+    --input: 263 30% 88%;
+    --card: 0 0% 100%;
+    --card-foreground: 263 19% 14%;
+    --primary: 263 51% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 262 100% 96%;
+    --secondary-foreground: 264 52% 22%;
+    --accent: 262 73% 77%;
+    --accent-foreground: 264 52% 22%;
+    --deep: 264 52% 22%;
+    --deep-foreground: 0 0% 100%;
+    --destructive: 0 74% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 263 51% 55%;
+    --radius: 0.85rem;
+    --sidebar-background: 264 52% 22%;
+    --sidebar-foreground: 262 60% 92%;
+    --sidebar-primary: 262 73% 77%;
+    --sidebar-primary-foreground: 264 52% 18%;
+    --sidebar-accent: 264 40% 30%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 264 35% 30%;
+    --sidebar-ring: 262 73% 77%;
+    --chart-1: 263 51% 55%;
+    --chart-2: 262 73% 77%;
+    --chart-3: 264 52% 22%;
+    --chart-4: 290 45% 60%;
+    --chart-5: 240 40% 60%;
+    --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-mono: 'Courier New', monospace;
+    --shadow-x: 0px;
+    --shadow-y: 8px;
+    --shadow-blur: 24px;
+    --shadow-spread: -6px;
+    --shadow-opacity: 0.14;
+    --shadow-color: #321b55;
+    --shadow-rgb: 50 27 85;
+    --shadow-2xs: var(--shadow-x) 1px 2px 0px rgb(var(--shadow-rgb) / 0.05);
+    --shadow-xs: var(--shadow-x) 1px 3px 0px rgb(var(--shadow-rgb) / 0.06);
+    --shadow-sm: 0 2px 8px -2px rgb(var(--shadow-rgb) / 0.1);
+    --shadow: 0 4px 14px -4px rgb(var(--shadow-rgb) / 0.12);
+    --shadow-md: 0 8px 24px -8px rgb(var(--shadow-rgb) / 0.16);
+    --shadow-lg: 0 16px 40px -12px rgb(var(--shadow-rgb) / 0.22);
+    --shadow-xl: 0 24px 60px -16px rgb(var(--shadow-rgb) / 0.28);
+    --shadow-2xl: 0 32px 80px -20px rgb(var(--shadow-rgb) / 0.35);
+  }
+
+  .dark {
+    --background: 264 40% 8%;
+    --foreground: 262 60% 95%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-display text-[11px] font-semibold uppercase tracking-[0.28em] text-primary;
+  }
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-display text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground shadow-md transition hover:bg-deep hover:shadow-lg disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-deep/20 bg-white/60 px-6 py-3 font-display text-xs font-semibold uppercase tracking-[0.16em] text-deep backdrop-blur transition hover:border-primary hover:text-primary disabled:opacity-50;
+  }
+}

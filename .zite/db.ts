@@ -185,6 +185,177 @@ export type MatchEventsRecordInput = {
   payload: string | null;
 };
 
+/** A record in the "Collections" table, as it is read back. */
+export type CollectionsRecordType = {
+  id: string;
+  /** Primary field. "Name" */
+  name?: string;
+  slug?: string;
+  description?: string;
+  coverImage?: string;
+  /** "Sort Order". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  sortOrder?: number;
+  isActive?: boolean;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Collections" table. */
+export type CollectionsRecordInput = {
+  name: string | null;
+  slug: string | null;
+  description: string | null;
+  coverImage: string | null;
+  sortOrder: string | number | null;
+  isActive: string | boolean | null;
+};
+
+/** A record in the "Products" table, as it is read back. */
+export type ProductsRecordType = {
+  id: string;
+  /** Primary field. "Name" */
+  name?: string;
+  code?: string;
+  /** "Price". 2 decimal places, format: local (e.g. 1,000,000.50) */
+  price?: number;
+  /** "Original Price". 2 decimal places, format: local (e.g. 1,000,000.50) */
+  originalPrice?: number;
+  category?: string;
+  description?: string;
+  images?: string;
+  image?: string;
+  /** "Stock". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  stock?: number;
+  featured?: boolean;
+  isActive?: boolean;
+  status?: "draft" | "published" | string;
+  tags?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+  /** Read-only. "Updated At". Auto-set when record was last modified (ISO 8601) */
+  updatedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Products" table. */
+export type ProductsRecordInput = {
+  name: string | null;
+  code: string | null;
+  price: string | number | null;
+  originalPrice: string | number | null;
+  category: string | null;
+  description: string | null;
+  images: string | null;
+  image: string | null;
+  stock: string | number | null;
+  featured: string | boolean | null;
+  isActive: string | boolean | null;
+  status: "draft" | "published" | string | null;
+  tags: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+
+/** A record in the "Media" table, as it is read back. */
+export type MediaRecordType = {
+  id: string;
+  /** Primary field. "File Name" */
+  fileName?: string;
+  url?: string;
+  mimeType?: string;
+  /** "Size". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  size?: number;
+  /** "Width". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  width?: number;
+  /** "Height". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  height?: number;
+  /** Read-only. "Uploaded At". Auto-set when record was created (ISO 8601) */
+  uploadedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Media" table. */
+export type MediaRecordInput = {
+  fileName: string | null;
+  url: string | null;
+  mimeType: string | null;
+  size: string | number | null;
+  width: string | number | null;
+  height: string | number | null;
+};
+
+/** A record in the "Enquiries" table, as it is read back. */
+export type EnquiriesRecordType = {
+  id: string;
+  /** Primary field. "Customer Name" */
+  customerName?: string;
+  whatsapp?: string;
+  email?: string;
+  designCategory?: string;
+  description?: string;
+  referenceImage?: string;
+  enquiryStatus?: "new" | "contacted" | "closed" | string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Enquiries" table. */
+export type EnquiriesRecordInput = {
+  customerName: string | null;
+  whatsapp: string | null;
+  email: string | null;
+  designCategory: string | null;
+  description: string | null;
+  referenceImage: string | null;
+  enquiryStatus: "new" | "contacted" | "closed" | string | null;
+};
+
+/** A record in the "Site Settings" table, as it is read back. */
+export type SiteSettingsRecordType = {
+  id: string;
+  /** Primary field. "Key" */
+  key?: string;
+  data?: string;
+};
+
+/** What you may write when creating or updating a record in the "Site Settings" table. */
+export type SiteSettingsRecordInput = {
+  key: string | null;
+  data: string | null;
+};
+
+/** A record in the "Admin Users" table, as it is read back. */
+export type AdminUsersRecordType = {
+  id: string;
+  /** Primary field. "Email" */
+  email?: string;
+  /** Read-only. "Added At". Auto-set when record was created (ISO 8601) */
+  addedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Admin Users" table. */
+export type AdminUsersRecordInput = {
+  email: string | null;
+};
+
+/** A record in the "Admin Activity" table, as it is read back. */
+export type AdminActivityRecordType = {
+  id: string;
+  /** Primary field. "Action" */
+  action?: string;
+  detail?: string;
+  actorEmail?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Admin Activity" table. */
+export type AdminActivityRecordInput = {
+  action: string | null;
+  detail: string | null;
+  actorEmail: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -198,6 +369,13 @@ export const zite = {
   gameRooms: createTableClient<GameRoomsRecordType, GameRoomsRecordInput>('GameRooms'), // "Game Rooms"
   roomPlayers: createTableClient<RoomPlayersRecordType, RoomPlayersRecordInput>('RoomPlayers'), // "Room Players"
   matchEvents: createTableClient<MatchEventsRecordType, MatchEventsRecordInput>('MatchEvents'), // "Match Events"
+  collections: createTableClient<CollectionsRecordType, CollectionsRecordInput>('Collections'), // "Collections"
+  products: createTableClient<ProductsRecordType, ProductsRecordInput>('Products'), // "Products"
+  media: createTableClient<MediaRecordType, MediaRecordInput>('Media'), // "Media"
+  enquiries: createTableClient<EnquiriesRecordType, EnquiriesRecordInput>('Enquiries'), // "Enquiries"
+  siteSettings: createTableClient<SiteSettingsRecordType, SiteSettingsRecordInput>('SiteSettings'), // "Site Settings"
+  adminUsers: createTableClient<AdminUsersRecordType, AdminUsersRecordInput>('AdminUsers'), // "Admin Users"
+  adminActivity: createTableClient<AdminActivityRecordType, AdminActivityRecordInput>('AdminActivity'), // "Admin Activity"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

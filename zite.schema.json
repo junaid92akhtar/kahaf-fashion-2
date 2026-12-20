@@ -339,6 +339,578 @@
           }
         }
       ]
+    },
+    {
+      "id": "tnwisrmn646",
+      "sdkName": "collections",
+      "name": "Collections",
+      "primaryFieldId": "f7mXobDkfF8",
+      "fields": [
+        {
+          "id": "f7mXobDkfF8",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5RWmQTd6gf",
+          "sdkName": "slug",
+          "definition": {
+            "name": "Slug",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f69gNfiTERc",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fs4YmDkK1Ny",
+          "sdkName": "coverImage",
+          "definition": {
+            "name": "Cover Image",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgwrg4fYwVj",
+          "sdkName": "sortOrder",
+          "definition": {
+            "name": "Sort Order",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fo1Cd5EdHPA",
+          "sdkName": "isActive",
+          "definition": {
+            "name": "Is Active",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "f322sTGNquW",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1UeNkH4LmC",
+      "sdkName": "products",
+      "name": "Products",
+      "primaryFieldId": "f6J1hP5hCdq",
+      "fields": [
+        {
+          "id": "f6J1hP5hCdq",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsNnhJiQ2yB",
+          "sdkName": "code",
+          "definition": {
+            "name": "Code",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftmFTap2mfq",
+          "sdkName": "price",
+          "definition": {
+            "name": "Price",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2
+            }
+          }
+        },
+        {
+          "id": "f6SUcVYhD8x",
+          "sdkName": "originalPrice",
+          "definition": {
+            "name": "Original Price",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2
+            }
+          }
+        },
+        {
+          "id": "fsmHCA7zgWR",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvJoHpkA1zK",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2FESZfyQSF",
+          "sdkName": "images",
+          "definition": {
+            "name": "Images",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbqFHiKSzYk",
+          "sdkName": "image",
+          "definition": {
+            "name": "Image",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fuf4KzeYZTX",
+          "sdkName": "stock",
+          "definition": {
+            "name": "Stock",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fbbx3s7bzAL",
+          "sdkName": "featured",
+          "definition": {
+            "name": "Featured",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpK2VNJyvJp",
+          "sdkName": "isActive",
+          "definition": {
+            "name": "Is Active",
+            "type": "checkbox",
+            "template": {
+              "defaultValue": true
+            }
+          }
+        },
+        {
+          "id": "fh4RAoEUf6Z",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "iEp5",
+                  "label": "draft",
+                  "color": "purple"
+                },
+                {
+                  "value": "u574",
+                  "label": "published",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fb8aG1kxFWY",
+          "sdkName": "tags",
+          "definition": {
+            "name": "Tags",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcxU8QhMrme",
+          "sdkName": "seoTitle",
+          "definition": {
+            "name": "SEO Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmrKedsiXhd",
+          "sdkName": "seoDescription",
+          "definition": {
+            "name": "SEO Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ft8M5284PFd",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fq9KFDCgTCy",
+          "sdkName": "updatedAt",
+          "definition": {
+            "name": "Updated At",
+            "type": "updated_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4sLCy637Tt",
+      "sdkName": "media",
+      "name": "Media",
+      "primaryFieldId": "fwWUBRaa4Um",
+      "fields": [
+        {
+          "id": "fwWUBRaa4Um",
+          "sdkName": "fileName",
+          "definition": {
+            "name": "File Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f15vJpTw2xF",
+          "sdkName": "url",
+          "definition": {
+            "name": "Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "foDcogxUAMQ",
+          "sdkName": "mimeType",
+          "definition": {
+            "name": "Mime Type",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsiUW556yHj",
+          "sdkName": "size",
+          "definition": {
+            "name": "Size",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fj2qs3kbrgq",
+          "sdkName": "width",
+          "definition": {
+            "name": "Width",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fp3kw8CjohE",
+          "sdkName": "height",
+          "definition": {
+            "name": "Height",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f7wFxMEHksG",
+          "sdkName": "uploadedAt",
+          "definition": {
+            "name": "Uploaded At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tgoAGTnuJmJ",
+      "sdkName": "enquiries",
+      "name": "Enquiries",
+      "primaryFieldId": "f5BHRkXxnqU",
+      "fields": [
+        {
+          "id": "f5BHRkXxnqU",
+          "sdkName": "customerName",
+          "definition": {
+            "name": "Customer Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjZh4CBNZu4",
+          "sdkName": "whatsapp",
+          "definition": {
+            "name": "Whatsapp",
+            "type": "phone_number",
+            "template": {}
+          }
+        },
+        {
+          "id": "f42HDfvQcDj",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fa16Djj88a4",
+          "sdkName": "designCategory",
+          "definition": {
+            "name": "Design Category",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkpnQw8Y1jG",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftMYgqac3Xg",
+          "sdkName": "referenceImage",
+          "definition": {
+            "name": "Reference Image",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3LXJBn1XDg",
+          "sdkName": "enquiryStatus",
+          "definition": {
+            "name": "Enquiry Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8tkj",
+                  "label": "new",
+                  "color": "purple"
+                },
+                {
+                  "value": "oBY1",
+                  "label": "contacted",
+                  "color": "orange"
+                },
+                {
+                  "value": "gcmQ",
+                  "label": "closed",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fiB5kfVJigz",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "toBZZdxrk5Z",
+      "sdkName": "siteSettings",
+      "name": "Site Settings",
+      "primaryFieldId": "ftLgTAFMM6y",
+      "fields": [
+        {
+          "id": "ftLgTAFMM6y",
+          "sdkName": "key",
+          "definition": {
+            "name": "Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3ZXWoyABdf",
+          "sdkName": "data",
+          "definition": {
+            "name": "Data",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t44XqZGkSFf",
+      "sdkName": "adminUsers",
+      "name": "Admin Users",
+      "primaryFieldId": "f27SrstoobP",
+      "fields": [
+        {
+          "id": "f27SrstoobP",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjjQC8oauaM",
+          "sdkName": "addedAt",
+          "definition": {
+            "name": "Added At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2Ucq1HwTij",
+      "sdkName": "adminActivity",
+      "name": "Admin Activity",
+      "primaryFieldId": "fs7eLfu4XN5",
+      "fields": [
+        {
+          "id": "fs7eLfu4XN5",
+          "sdkName": "action",
+          "definition": {
+            "name": "Action",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffN4iJFxUFW",
+          "sdkName": "detail",
+          "definition": {
+            "name": "Detail",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8aQSKXQ92q",
+          "sdkName": "actorEmail",
+          "definition": {
+            "name": "Actor Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5FiWtaGkBJ",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
     }
   ]
 }
