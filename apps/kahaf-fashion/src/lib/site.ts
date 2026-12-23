@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   heroText: 'Discover handcrafted fashion, thoughtful details and designs made to express your individuality.',
   heroImages: [IMG.hero],
   whatsappNumber: '919867495547',
-  contactEmail: 'kahaffashion657@gmail.com',
+  contactEmail: 'junaid92akhtar@gmail.com',
   address: '',
   instagram: '',
   facebook: '',
